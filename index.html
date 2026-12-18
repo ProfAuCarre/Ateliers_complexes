@@ -1,0 +1,701 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Ateliers - Nombres complexes</title>
+<style>
+  :root {
+    --bg: #fef9ec;
+    --panel: #ffffff;
+    --ink: #1d2939;
+    --muted: #5b6474;
+    --accent: #ff5d8f;
+    --blue: #2f9bf4;
+    --green: #16c47f;
+    --orange: #ff9130;
+    --purple: #8b5cf6;
+    --yellow: #ffce3a;
+    --shadow: 0 6px 0 rgba(29, 41, 57, 0.12);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; font-family: 'Trebuchet MS', 'Segoe UI', system-ui, sans-serif;
+    background: var(--bg); color: var(--ink);
+    background-image: radial-gradient(#ffe9b8 1.5px, transparent 1.5px);
+    background-size: 26px 26px;
+  }
+  header { padding: 22px 26px 10px; text-align: center; }
+  header h1 {
+    margin: 0; font-size: 34px; letter-spacing: 0.5px;
+    color: var(--ink); text-shadow: 2px 2px 0 var(--yellow);
+  }
+  header p { margin: 6px 0 0; color: var(--muted); font-size: 18px; font-weight: 600; }
+
+  /* ---------- ACCUEIL ---------- */
+  #accueil { padding: 12px 26px 40px; }
+  .cartes {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 22px; max-width: 1100px; margin: 18px auto 0;
+  }
+  .carte {
+    border: 3px solid var(--ink); border-radius: 18px; padding: 22px 20px 20px;
+    cursor: pointer; background: var(--panel); box-shadow: var(--shadow);
+    transition: transform 0.12s, box-shadow 0.12s; text-align: center; user-select: none;
+  }
+  .carte:hover { transform: translateY(-5px); box-shadow: 0 10px 0 rgba(29,41,57,0.12); }
+  .carte:active { transform: translateY(0); }
+  .carte .emoji { font-size: 44px; display: block; margin-bottom: 8px; }
+  .carte h2 { margin: 0 0 6px; font-size: 21px; }
+  .carte p { margin: 0; font-size: 15px; color: var(--muted); line-height: 1.45; }
+  .carte .num {
+    display: inline-block; width: 34px; height: 34px; line-height: 34px; border-radius: 50%;
+    border: 2.5px solid var(--ink); font-weight: 800; font-size: 17px; margin-bottom: 10px;
+  }
+  .carte.c1 .num, .carte.c1 h2 { background: var(--blue); color: #fff; }
+  .carte.c2 .num, .carte.c2 h2 { background: var(--green); color: #fff; }
+  .carte.c3 .num, .carte.c3 h2 { background: var(--purple); color: #fff; }
+  .carte.c4 .num, .carte.c4 h2 { background: var(--orange); color: #fff; }
+  .carte.c5 .num, .carte.c5 h2 { background: var(--accent); color: #fff; }
+  .carte.c6 .num, .carte.c6 h2 { background: var(--yellow); color: var(--ink); }
+  .footer {
+    text-align: center; padding: 18px 24px 30px; font-size: 15px; color: var(--muted); font-weight: 600;
+  }
+
+  /* ---------- ATELIERS ---------- */
+  .toolbar {
+    display: flex; flex-wrap: wrap; gap: 10px; padding: 10px 24px; max-width: 1200px; margin: 0 auto;
+  }
+  .toolbar button {
+    background: var(--panel); color: var(--ink); border: 2.5px solid var(--ink);
+    padding: 10px 16px; border-radius: 12px; cursor: pointer; font-size: 16px; font-weight: 700;
+    font-family: inherit; box-shadow: 0 4px 0 rgba(29,41,57,0.15);
+    transition: transform 0.1s;
+  }
+  .toolbar button:hover { transform: translateY(-2px); }
+  .toolbar button.active { background: var(--ink); color: #fff; }
+  .toolbar button.accueil-btn { background: var(--yellow); }
+
+  section.atelier { display: none; padding: 0 24px 40px; max-width: 1200px; margin: 0 auto; }
+  section.atelier.active { display: block; }
+  .layout { display: flex; flex-wrap: wrap; gap: 22px; align-items: flex-start; }
+  .zone-canvas {
+    background: #0f1b2d; border: 3px solid var(--ink); border-radius: 18px;
+    padding: 10px; flex: 1 1 580px; box-shadow: var(--shadow);
+  }
+  canvas { display: block; border-radius: 12px; background: #0f1b2d; touch-action: none; cursor: crosshair; width: 100%; }
+  .side { flex: 0 1 360px; display: flex; flex-direction: column; gap: 18px; }
+  .card {
+    background: var(--panel); border: 3px solid var(--ink); border-radius: 18px;
+    padding: 18px 20px; box-shadow: var(--shadow);
+  }
+  .card h2 { margin: 0 0 10px; font-size: 21px; }
+  .card p, .card li { font-size: 16.5px; line-height: 1.55; color: var(--muted); }
+  .card b { color: var(--ink); }
+  .formule {
+    font-size: 26px; text-align: center; margin: 14px 0; font-family: 'Cambria Math', Georgia, serif;
+    background: #fdf3d7; border: 2px dashed var(--ink); border-radius: 12px; padding: 12px 8px;
+  }
+  .lbl-a { color: var(--blue); font-weight: 800; }
+  .lbl-b { color: var(--orange); font-weight: 800; }
+  .lbl-m { color: var(--green); font-weight: 800; }
+  .lbl-t { color: var(--accent); font-weight: 800; }
+  .lbl-t2 { color: var(--accent); }
+  .controls label { display: block; font-size: 17px; font-weight: 700; margin: 12px 0 4px; }
+  input[type=range] { width: 100%; accent-color: var(--accent); height: 26px; }
+  .val { font-weight: 800; font-size: 19px; }
+  .btns { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+  .btns button {
+    background: var(--yellow); color: var(--ink); border: 2.5px solid var(--ink);
+    padding: 10px 14px; border-radius: 12px; cursor: pointer; font-size: 15.5px; font-weight: 700;
+    font-family: inherit; box-shadow: 0 4px 0 rgba(29,41,57,0.15);
+  }
+  .btns button:active { transform: translateY(2px); box-shadow: none; }
+  .btns button.rose { background: var(--accent); color: #fff; }
+  .btns button.bleu { background: var(--blue); color: #fff; }
+  .hint { font-size: 15px; color: var(--muted); font-style: italic; }
+  table.calc { width: 100%; border-collapse: collapse; font-size: 17px; }
+  table.calc td, table.calc th { padding: 8px 6px; text-align: center; border-bottom: 2px solid #eee3c4; }
+  table.calc th { color: var(--muted); font-weight: 700; }
+
+  /* légende sous le graphique */
+  .legende {
+    display: flex; flex-wrap: wrap; gap: 8px 18px; padding: 10px 6px 2px;
+    font-size: 15px; font-weight: 700; color: #cdd7e5;
+  }
+  .legende .puce { display: inline-block; width: 14px; height: 14px; border-radius: 50%; margin-right: 6px; vertical-align: -2px; }
+</style>
+</head>
+<body>
+
+<!-- ============ ACCUEIL ============ -->
+<div id="accueil">
+  <header>
+    <h1>🔢 Les nombres complexes</h1>
+    <p>Cliquez sur une carte pour lancer un atelier</p>
+  </header>
+  <div class="cartes">
+    <div class="carte c1" data-tab="t1">
+      <span class="num">1</span><span class="emoji">📍</span>
+      <h2>Le point mobile</h2>
+      <p>Déplace un point dans le plan et découvre son affixe z = a + b·i.</p>
+    </div>
+    <div class="carte c2" data-tab="t2">
+      <span class="num">2</span><span class="emoji">📐</span>
+      <h2>Module & argument</h2>
+      <p>La distance et l'angle : deux curseurs pour piloter le point M.</p>
+    </div>
+    <div class="carte c3" data-tab="t3">
+      <span class="num">3</span><span class="emoji">🔄</span>
+      <h2>Deux écritures</h2>
+      <p>Passe de la forme algébrique à la forme trigonométrique.</p>
+    </div>
+    <div class="carte c4" data-tab="t4">
+      <span class="num">4</span><span class="emoji">🟦</span>
+      <h2>La somme</h2>
+      <p>z₁ + z₂ construit un parallélogramme : déplace les deux points !</p>
+    </div>
+    <div class="carte c5" data-tab="t5">
+      <span class="num">5</span><span class="emoji">🌀</span>
+      <h2>Multiplier, c'est tourner</h2>
+      <p>Rotation + homothétie : le multiplicateur fait tourner et agrandir.</p>
+    </div>
+    <div class="carte c6" data-tab="t6">
+      <span class="num">6</span><span class="emoji">🪞</span>
+      <h2>Conjugué & i</h2>
+      <p>Le miroir du plan complexe et le cycle des puissances de i.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ============ ATELIERS ============ -->
+<div class="toolbar" id="toolbar" style="display:none">
+  <button class="accueil-btn" data-tab="accueil">🏠 Accueil</button>
+  <button data-tab="t1">1 · Point mobile</button>
+  <button data-tab="t2">2 · Module & argument</button>
+  <button data-tab="t3">3 · Deux écritures</button>
+  <button data-tab="t4">4 · Somme</button>
+  <button data-tab="t5">5 · Multiplication</button>
+  <button data-tab="t6">6 · Conjugué & i</button>
+</div>
+
+<!-- ATELIER 1 -->
+<section class="atelier" id="t1">
+  <div class="layout">
+    <div class="zone-canvas">
+      <canvas id="c1" width="640" height="640"></canvas>
+      <div class="legende">
+        <span><span class="puce" style="background:#2f9bf4"></span>Point M</span>
+        <span><span class="puce" style="background:#2f9bf4"></span>Partie réelle a (axe horizontal)</span>
+        <span><span class="puce" style="background:#ff9130"></span>Partie imaginaire b (axe vertical)</span>
+      </div>
+    </div>
+    <div class="side">
+      <div class="card">
+        <h2>🎯 À manipuler</h2>
+        <p>Chaque nombre complexe <b>z = a + b·i</b> est un point du plan.</p>
+        <div class="formule">z = <span class="lbl-a" id="t1a">2.0</span> + <span class="lbl-b" id="t1b">3.0</span> · i</div>
+        <label style="display:flex;align-items:center;gap:10px;font-size:17px;font-weight:700;cursor:pointer">
+          <input type="checkbox" id="t1snap" style="width:22px;height:22px;accent-color:var(--accent)" />
+          🧲 Aimanter M (sur les graduations)
+        </label>
+        <p class="hint">👉 Déplacez le point M directement sur le graphique.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ATELIER 2 -->
+<section class="atelier" id="t2">
+  <div class="layout">
+    <div class="zone-canvas">
+      <canvas id="c2" width="640" height="640"></canvas>
+      <div class="legende">
+        <span><span class="puce" style="background:#16c47f"></span>Module r = distance OM</span>
+        <span><span class="puce" style="background:#ff5d8f"></span>Argument θ = angle avec l'axe des réels</span>
+      </div>
+    </div>
+    <div class="side">
+      <div class="card controls">
+        <h2>🎯 Module et argument</h2>
+        <label>Module r = <span class="val lbl-m" id="t2rv">3.5</span></label>
+        <input type="range" id="t2r" min="0" max="5" step="0.1" value="3.5" />
+        <label>Argument θ = <span class="val lbl-t" id="t2tv">π/4</span> rad</label>
+        <input type="range" id="t2t" min="-12" max="12" step="1" value="3" />
+        <div class="formule">z = r (cos θ + i·sin θ)</div>
+        <table class="calc">
+          <tr><th>r</th><th>θ (rad)</th><th>a = r·cos θ</th><th>b = r·sin θ</th></tr>
+          <tr><td class="lbl-m" id="t2mr">3.5</td><td class="lbl-t" id="t2mt">π/4</td><td id="t2ma">2.47</td><td id="t2mb">2.47</td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ATELIER 3 -->
+<section class="atelier" id="t3">
+  <div class="layout">
+    <div class="zone-canvas">
+      <canvas id="c3" width="640" height="640"></canvas>
+      <div class="legende">
+        <span><span class="puce" style="background:#16c47f"></span>Module r</span>
+        <span><span class="puce" style="background:#ff5d8f"></span>Argument θ</span>
+        <span><span class="puce" style="background:#2f9bf4"></span>Point M</span>
+      </div>
+    </div>
+    <div class="side">
+      <div class="card controls">
+        <h2>🎯 Un même nombre, deux écritures</h2>
+        <label>Partie réelle a = <span class="val lbl-a" id="t3av">3.0</span></label>
+        <input type="range" id="t3a" min="-5" max="5" step="0.1" value="3" />
+        <label>Partie imaginaire b = <span class="val lbl-b" id="t3bv">2.0</span></label>
+        <input type="range" id="t3b" min="-5" max="5" step="0.1" value="2" />
+        <div class="formule">z = <span class="lbl-a" id="t3fa">3</span> + <span class="lbl-b" id="t3fb">2</span>·i<br/>
+        z = <span class="lbl-m" id="t3fm">3.61</span> (cos <span class="lbl-t" id="t3ft">0.59 rad</span> + i·sin <span class="lbl-t2" id="t3ft2">0.59 rad</span>)</div>
+        <div class="btns">
+          <button data-ex="1">√3 + i</button>
+          <button data-ex="2">1 + i</button>
+          <button class="rose" data-ex="3">2i</button>
+          <button class="bleu" data-ex="4">−3</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ATELIER 4 -->
+<section class="atelier" id="t4">
+  <div class="layout">
+    <div class="zone-canvas">
+      <canvas id="c4" width="640" height="640"></canvas>
+      <div class="legende">
+        <span><span class="puce" style="background:#2f9bf4"></span>M₁ (déplaçable)</span>
+        <span><span class="puce" style="background:#ff9130"></span>M₂ (déplaçable)</span>
+        <span><span class="puce" style="background:#16c47f"></span>S = M₁ + M₂</span>
+      </div>
+    </div>
+    <div class="side">
+      <div class="card">
+        <h2>🎯 Somme : z = z₁ + z₂</h2>
+        <div class="formule">(<span class="lbl-a" id="t4sa">1</span> + <span class="lbl-b" id="t4sb">2</span>i) + (<span id="t4sc">3</span> + <span id="t4sd">1</span>i) = <span class="lbl-m" id="t4se">4</span> + <span class="lbl-t" id="t4sf">3</span>i</div>
+        <p>S est le <b>4ème sommet du parallélogramme</b> O M₁ S M₂.</p>
+        <p class="hint">👉 Déplacez M₁ (bleu) et M₂ (orange) sur le plan.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ATELIER 5 -->
+<section class="atelier" id="t5">
+  <div class="layout">
+    <div class="zone-canvas">
+      <canvas id="c5" width="640" height="640"></canvas>
+      <div class="legende">
+        <span><span class="puce" style="background:#2f9bf4"></span>M (déplaçable)</span>
+        <span><span class="puce" style="background:#ff5d8f"></span>M' = w·M (après rotation + homothétie)</span>
+        <span><span class="puce" style="background:#ffce3a"></span>Arc de rotation</span>
+      </div>
+    </div>
+    <div class="side">
+      <div class="card controls">
+        <h2>🎯 On multiplie par le complexe w</h2>
+        <div class="formule" style="font-size:22px">w = <span class="lbl-m" id="t5wrv">1</span> (cos <span class="lbl-t" id="t5wtv">π/2</span> + i·sin <span class="lbl-t" id="t5wtv2">π/2</span>)</div>
+        <label>Module de w (agrandissement) : <span class="val lbl-m" id="t5rv">1</span></label>
+        <input type="range" id="t5r" min="0.2" max="2" step="0.1" value="1" />
+        <label>Argument de w (rotation) : <span class="val lbl-t" id="t5tv">π/2</span> rad</label>
+        <input type="range" id="t5t" min="-12" max="12" step="1" value="6" />
+        <table class="calc">
+          <tr><th></th><th>Module OM</th><th>Argument</th></tr>
+          <tr><th>M</th><td id="t5m1">2.24</td><td id="t5m2">0.46 rad</td></tr>
+          <tr><th>M' = w·M</th><td id="t5p1">2.24</td><td id="t5p2">2.03 rad</td></tr>
+        </table>
+        <p style="margin-top:10px">👉 <b>Lire le tableau</b> : la distance a été multipliée par <span class="lbl-m" id="t5d1">1</span> et l'angle a augmenté de <span class="lbl-t" id="t5d2">π/2</span> rad.</p>
+        <div class="btns">
+          <button id="t5pi">× i</button>
+          <button class="rose" id="t5anim">▶ Rotation animée</button>
+          <button id="t5reset">↺ Réinitialiser</button>
+        </div>
+        <p class="hint">👉 Déplacez M (bleu), puis observez M' (rose) : M' est tourné de θ et sa distance à O est multipliée par r.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ATELIER 6 -->
+<section class="atelier" id="t6">
+  <div class="layout">
+    <div class="zone-canvas">
+      <canvas id="c6" width="640" height="640"></canvas>
+      <div class="legende">
+        <span><span class="puce" style="background:#2f9bf4"></span>M (z = a + bi)</span>
+        <span><span class="puce" style="background:#16c47f"></span>M' : conjugué z̄ = a − bi</span>
+        <span><span class="puce" style="background:#94a3b8"></span>Axe de symétrie</span>
+      </div>
+    </div>
+    <div class="side">
+      <div class="card controls">
+        <h2>🎯 Le conjugué, un miroir</h2>
+        <label>a = <span class="val lbl-a" id="t6av">2</span></label>
+        <input type="range" id="t6a" min="-4" max="4" step="0.5" value="2" />
+        <label>b = <span class="val lbl-b" id="t6bv">2</span></label>
+        <input type="range" id="t6b" min="-4" max="4" step="0.5" value="2" />
+        <div class="formule">z = <span class="lbl-a" id="t6za">2</span> + <span class="lbl-b" id="t6zb">2</span>i<br/>z̄ = <span class="lbl-a" id="t6ca">2</span> − <span class="lbl-b" id="t6cb">2</span>i</div>
+        <div class="btns">
+          <button class="rose" id="t6pow">▶ Puissances de i</button>
+        </div>
+        <p class="hint">Cycle : i → i² = −1 → i³ = −i → i⁴ = 1 → et ça recommence !</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+// ---------- utilitaires ----------
+const TAU = Math.PI * 2;
+function $(id){ return document.getElementById(id); }
+function fmt(x, d=2){ return (Math.round(x*100)/100).toFixed(d).replace(/\.00$/, '.0'); }
+// k douzièmes de pi -> texte : 3 -> "π/4", 6 -> "π/2", 12 -> "π", -5 -> "-5π/12"
+function radStr(k){
+  const n = Math.abs(k), s = k < 0 ? '−' : '';
+  if(n === 0) return '0';
+  const body = n === 12 ? 'π' : n === 9 ? '3π/4' : n === 6 ? 'π/2' : n === 4 ? 'π/3' : n === 3 ? 'π/4' : n === 2 ? 'π/6' : n === 8 ? '2π/3' : n === 10 ? '5π/6' : n === 1 ? 'π/12' : n + 'π/12';
+  if(n === 3) return s + 'π/4';
+  if(n === 4) return s + 'π/3';
+  if(n === 6) return s + 'π/2';
+  if(n === 8) return s + '2π/3';
+  if(n === 9) return s + '3π/4';
+  return s + body;
+}
+
+// Navigation : accueil <-> ateliers
+function show(tab){
+  stopAllAnims();
+  $('accueil').style.display = (tab === 'accueil') ? 'block' : 'none';
+  $('toolbar').style.display = (tab === 'accueil') ? 'none' : 'flex';
+  document.querySelectorAll('section.atelier').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('#toolbar button').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+  if(tab !== 'accueil') $(tab).classList.add('active');
+}
+document.querySelectorAll('.carte, #toolbar button').forEach(el => {
+  el.addEventListener('click', () => show(el.dataset.tab));
+});
+
+// Cadre graphique commun : repère centré, unité u px, de -6 à 6
+function setup(canvas){
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width, H = canvas.height;
+  const u = Math.min(W, H) / 13;
+  const cx = W/2, cy = H/2;
+  const X = x => cx + x*u, Y = y => cy - y*u;
+  const toPlane = (px, py) => ({ x: (px - cx)/u, y: (cy - py)/u });
+  return { ctx, W, H, u, X, Y, toPlane };
+}
+
+function drawAxes(s, labels=true){
+  const { ctx, W, H, X, Y } = s;
+  ctx.clearRect(0, 0, W, H);
+  ctx.strokeStyle = '#22344f'; ctx.lineWidth = 1;
+  for(let k=-6; k<=6; k++){
+    if(k === 0) continue;
+    ctx.beginPath(); ctx.moveTo(X(k), Y(6.5)); ctx.lineTo(X(k), Y(-6.5)); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(X(-6.5), Y(k)); ctx.lineTo(X(6.5), Y(k)); ctx.stroke();
+  }
+  ctx.strokeStyle = '#8fa3bd'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(X(-6.5), Y(0)); ctx.lineTo(X(6.5), Y(0)); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(X(0), Y(6.5)); ctx.lineTo(X(0), Y(-6.5)); ctx.stroke();
+  ctx.fillStyle = '#aebdd2'; ctx.font = '13px system-ui'; ctx.textAlign = 'center';
+  for(let k=-6; k<=6; k++){
+    if(k !== 0){
+      ctx.fillText(k, X(k), Y(0) + 18);
+      ctx.fillText(k, X(0) - 14, Y(k) + 5);
+    }
+  }
+  if(labels){
+    ctx.fillStyle = '#5fb7f9'; ctx.font = 'bold 14px system-ui'; ctx.fillText('Re', X(6.5) - 22, Y(0) - 10);
+    ctx.fillStyle = '#ffa75f'; ctx.fillText('Im', X(0) + 12, Y(6.5) - 2);
+  }
+}
+
+function drawPoint(s, z, color, label, r=9){
+  const { ctx, X, Y } = s;
+  ctx.beginPath(); ctx.arc(X(z.x), Y(z.y), r, 0, TAU);
+  ctx.fillStyle = color; ctx.fill();
+  ctx.strokeStyle = '#0f1b2d'; ctx.lineWidth = 3; ctx.stroke();
+  if(label){
+    ctx.fillStyle = color; ctx.font = 'bold 17px system-ui'; ctx.textAlign = 'left';
+    ctx.fillText(label, X(z.x) + 13, Y(z.y) - 11);
+  }
+}
+
+function drawVector(s, a, b, color, dash=false, w=3){
+  const { ctx, X, Y } = s;
+  ctx.beginPath(); ctx.moveTo(X(a.x), Y(a.y)); ctx.lineTo(X(b.x), Y(b.y));
+  ctx.strokeStyle = color; ctx.lineWidth = w;
+  if(dash) ctx.setLineDash([6,6]);
+  ctx.stroke(); ctx.setLineDash([]);
+}
+
+function drawAngleArc(s, z, rad, color){
+  const { ctx, X, Y, u } = s;
+  ctx.beginPath();
+  ctx.arc(X(0), Y(0), Math.min(44, Math.hypot(z.x, z.y)*u*0.5), 0, -rad, rad < 0);
+  ctx.strokeStyle = color; ctx.lineWidth = 2.5; ctx.stroke();
+  const k = Math.round(rad * 12 / Math.PI);
+  const label = Math.abs(rad - k*Math.PI/12) < 0.02 ? radStr(k) : fmt(rad) + ' rad';
+  ctx.fillStyle = color; ctx.font = 'bold 14px system-ui';
+  ctx.fillText('θ = ' + label, X(0) + 40*Math.cos(rad/2), Y(0) - 40*Math.sin(rad/2));
+}
+
+function makeDraggable(canvas, s, points){
+  let active = null;
+  function pos(e){
+    const rect = canvas.getBoundingClientRect();
+    return {
+      px: (e.clientX - rect.left) * canvas.width / rect.width,
+      py: (e.clientY - rect.top) * canvas.height / rect.height
+    };
+  }
+  function nearest(e){
+    const { px, py } = pos(e);
+    const { x, y } = s.toPlane(px, py);
+    let best = null, bd = 1e9;
+    points.forEach(p => {
+      const d = Math.hypot(p.z.x - x, p.z.y - y);
+      if(d < bd){ bd = d; best = p; }
+    });
+    return bd < 1.0 ? best : null;
+  }
+  canvas.addEventListener('pointerdown', e => {
+    active = nearest(e);
+    if(active) canvas.setPointerCapture(e.pointerId);
+  });
+  canvas.addEventListener('pointermove', e => {
+    if(!active){ canvas.style.cursor = nearest(e) ? 'grab' : 'crosshair'; return; }
+    const { px, py } = pos(e);
+    let { x, y } = s.toPlane(px, py);
+    if(active.snap){ const sp = active.snap(x, y); x = sp.x; y = sp.y; }
+    active.z.x = Math.max(-6.4, Math.min(6.4, x));
+    active.z.y = Math.max(-6.4, Math.min(6.4, y));
+    active.onMove && active.onMove();
+    active.render();
+  });
+  canvas.addEventListener('pointerup', () => { active = null; });
+  canvas.addEventListener('pointerleave', () => { active = null; });
+}
+
+// ---------- Atelier 1 : point mobile ----------
+(function(){
+  const s = setup($('c1'));
+  const z = { x: 2, y: 3 };
+  function render(){
+    drawAxes(s);
+    drawVector(s, {x:0,y:0}, z, '#33455f', true);
+    drawVector(s, {x:0,y:0}, {x:z.x, y:0}, '#2f9bf4');
+    drawVector(s, {x:z.x, y:0}, z, '#ff9130');
+    drawPoint(s, z, '#2f9bf4', 'M');
+    $('t1a').textContent = fmt(z.x);
+    $('t1b').textContent = fmt(z.y);
+  }
+  makeDraggable($('c1'), s, [{ z, render, snap: (x,y) => $('t1snap').checked ? { x: Math.round(x*2)/2, y: Math.round(y*2)/2 } : { x, y } }]);
+  render();
+})();
+
+// ---------- Atelier 2 : module & argument ----------
+(function(){
+  const s = setup($('c2'));
+  const rIn = $('t2r'), tIn = $('t2t');
+  function render(){
+    const r = +rIn.value, k = +tIn.value; // k douzièmes de π
+    const t = k * Math.PI / 12;
+    $('t2rv').textContent = fmt(r,1); $('t2tv').textContent = radStr(k);
+    $('t2mr').textContent = fmt(r,1); $('t2mt').textContent = radStr(k);
+    $('t2ma').textContent = fmt(r*Math.cos(t));
+    $('t2mb').textContent = fmt(r*Math.sin(t));
+    drawAxes(s);
+    const z = { x: r*Math.cos(t), y: r*Math.sin(t) };
+    drawVector(s, {x:0,y:0}, z, '#16c47f');
+    const rad = t;
+    s.ctx.beginPath();
+    s.ctx.arc(s.X(0), s.Y(0), 40, 0, -rad, t < 0);
+    s.ctx.strokeStyle = '#ff5d8f'; s.ctx.lineWidth = 2.5; s.ctx.stroke();
+    s.ctx.fillStyle = '#ff5d8f'; s.ctx.font = 'bold 15px system-ui'; s.ctx.textAlign='left';
+    s.ctx.fillText('θ = ' + radStr(k), s.X(0)+56*Math.cos(rad/2), s.Y(0)-56*Math.sin(rad/2)+5);
+    s.ctx.beginPath(); s.ctx.arc(s.X(0), s.Y(0), r*s.u, 0, TAU);
+    s.ctx.strokeStyle = '#16c47f55'; s.ctx.lineWidth = 2; s.ctx.stroke();
+    drawPoint(s, z, '#16c47f', 'M');
+  }
+  rIn.addEventListener('input', render);
+  tIn.addEventListener('input', render);
+  render();
+})();
+
+// ---------- Atelier 3 : formes équivalentes ----------
+(function(){
+  const s = setup($('c3'));
+  const aIn = $('t3a'), bIn = $('t3b');
+  function render(){
+    const a = +aIn.value, b = +bIn.value;
+    const r = Math.hypot(a, b);
+    const t = Math.atan2(b, a); // radians
+    const k = Math.round(t * 12 / Math.PI);
+    const tStr = Math.abs(t - k*Math.PI/12) < 0.02 ? radStr(k) + ' rad' : fmt(t) + ' rad';
+    $('t3av').textContent = fmt(a,1); $('t3bv').textContent = fmt(b,1);
+    $('t3fa').textContent = fmt(a,1); $('t3fb').textContent = fmt(b,1);
+    $('t3fm').textContent = fmt(r);
+    $('t3ft').textContent = tStr;
+    $('t3ft2').textContent = tStr;
+    drawAxes(s);
+    const z = { x: a, y: b };
+    drawVector(s, {x:0,y:0}, z, '#16c47f');
+    if(r > 0.3) drawAngleArc(s, z, t, '#ff5d8f');
+    drawPoint(s, z, '#2f9bf4', 'M');
+  }
+  aIn.addEventListener('input', render);
+  bIn.addEventListener('input', render);
+  document.querySelectorAll('#t3 [data-ex]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const ex = { 1:[Math.sqrt(3),1], 2:[1,1], 3:[0,2], 4:[-3,0] }[btn.dataset.ex];
+      aIn.value = Math.round(ex[0]*10)/10; bIn.value = Math.round(ex[1]*10)/10;
+      render();
+    });
+  });
+  render();
+})();
+
+// ---------- Atelier 4 : somme ----------
+(function(){
+  const s = setup($('c4'));
+  const z1 = { x: 1, y: 2 }, z2 = { x: 3, y: 1 };
+  function render(){
+    const sum = { x: z1.x + z2.x, y: z1.y + z2.y };
+    drawAxes(s);
+    s.ctx.beginPath();
+    s.ctx.moveTo(s.X(0), s.Y(0));
+    s.ctx.lineTo(s.X(z1.x), s.Y(z1.y));
+    s.ctx.lineTo(s.X(sum.x), s.Y(sum.y));
+    s.ctx.lineTo(s.X(z2.x), s.Y(z2.y));
+    s.ctx.closePath();
+    s.ctx.fillStyle = 'rgba(47,155,244,0.15)'; s.ctx.fill();
+    drawVector(s, {x:0,y:0}, z1, '#2f9bf4');
+    drawVector(s, {x:0,y:0}, z2, '#ff9130');
+    drawVector(s, z1, sum, '#ff9130', true, 2);
+    drawVector(s, z2, sum, '#2f9bf4', true, 2);
+    drawVector(s, {x:0,y:0}, sum, '#16c47f', false, 3.5);
+    drawPoint(s, z1, '#2f9bf4', 'M₁');
+    drawPoint(s, z2, '#ff9130', 'M₂');
+    drawPoint(s, sum, '#16c47f', 'S');
+    $('t4sa').textContent = fmt(z1.x,1); $('t4sb').textContent = fmt(z1.y,1);
+    $('t4sc').textContent = fmt(z2.x,1); $('t4sd').textContent = fmt(z2.y,1);
+    $('t4se').textContent = fmt(sum.x,1); $('t4sf').textContent = fmt(sum.y,1);
+  }
+  makeDraggable($('c4'), s, [{ z: z1, render }, { z: z2, render }]);
+  render();
+})();
+
+// ---------- Atelier 5 : multiplication ----------
+(function(){
+  const s = setup($('c5'));
+  const z = { x: 2, y: 1 };
+  const rIn = $('t5r'), tIn = $('t5t');
+  function mult(){
+    const r = +rIn.value, t = +tIn.value * Math.PI/12;
+    return { x: z.x*r*Math.cos(t) - z.y*r*Math.sin(t), y: z.x*r*Math.sin(t) + z.y*r*Math.cos(t) };
+  }
+  function render(){
+    drawAxes(s);
+    const zp = mult();
+    drawVector(s, {x:0,y:0}, z, '#2f9bf4');
+    drawVector(s, {x:0,y:0}, zp, '#ff5d8f');
+    const k = +tIn.value, t = k * Math.PI/12;
+    const rz = Math.hypot(z.x, z.y)*s.u;
+    if(rz > 20 && k !== 0){
+      s.ctx.beginPath();
+      s.ctx.arc(s.X(0), s.Y(0), Math.min(48, rz*0.6), Math.atan2(-z.y, z.x), Math.atan2(-z.y, z.x) - t, t < 0);
+      s.ctx.strokeStyle = '#ffce3a'; s.ctx.lineWidth = 2.5; s.ctx.stroke();
+    }
+    drawPoint(s, z, '#2f9bf4', 'M');
+    drawPoint(s, zp, '#ff5d8f', "M'");
+    const mz = Math.hypot(z.x, z.y), mz2 = Math.hypot(zp.x, zp.y);
+    const az = Math.atan2(z.y, z.x), az2 = Math.atan2(zp.y, zp.x);
+    $('t5rv').textContent = fmt(+rIn.value,1);
+    $('t5tv').textContent = radStr(k);
+    $('t5wrv').textContent = fmt(+rIn.value,1);
+    $('t5wtv').textContent = radStr(k); $('t5wtv2').textContent = radStr(k);
+    $('t5m1').textContent = fmt(mz); $('t5m2').textContent = fmt(az) + ' rad';
+    $('t5p1').textContent = fmt(mz2); $('t5p2').textContent = fmt(az2) + ' rad';
+    $('t5d1').textContent = fmt(+rIn.value,1);
+    $('t5d2').textContent = radStr(k);
+  }
+  makeDraggable($('c5'), s, [{ z, render }]);
+  $('t5pi').addEventListener('click', () => {
+    rIn.value = 1;
+    let k = (+tIn.value + 6 + 12) % 24 - 12; // +90° = +6 douzièmes de π
+    if(k > 12) k -= 24;
+    tIn.value = k;
+    render();
+  });
+  $('t5reset').addEventListener('click', () => { z.x = 2; z.y = 1; rIn.value = 1; tIn.value = 6; render(); });
+  $('t5anim').addEventListener('click', () => {
+    if(anims.length){ stopAllAnims(); return; }
+    $('t5anim').textContent = '⏸ Stop';
+    let k = +tIn.value;
+    const anim = setInterval(() => {
+      k = (k + 1 > 12) ? -12 : k + 1;
+      tIn.value = k; render();
+    }, 180);
+    anims.push(anim);
+  });
+  render();
+})();
+
+// ---------- Atelier 6 : conjugué & puissances de i ----------
+(function(){
+  const s = setup($('c6'));
+  const aIn = $('t6a'), bIn = $('t6b');
+  function render(){
+    const a = +aIn.value, b = +bIn.value;
+    $('t6av').textContent = fmt(a,1); $('t6bv').textContent = fmt(b,1);
+    $('t6za').textContent = fmt(a,1); $('t6zb').textContent = fmt(b,1);
+    $('t6ca').textContent = fmt(a,1); $('t6cb').textContent = fmt(b,1);
+    drawAxes(s);
+    const z = { x:a, y:b }, zb = { x:a, y:-b };
+    drawVector(s, {x:0,y:0}, z, '#2f9bf4');
+    drawVector(s, {x:0,y:0}, zb, '#16c47f');
+    s.ctx.beginPath();
+    s.ctx.moveTo(s.X(a), s.Y(4)); s.ctx.lineTo(s.X(a), s.Y(-4));
+    s.ctx.setLineDash([5,5]); s.ctx.strokeStyle = '#aebdd288'; s.ctx.lineWidth = 2; s.ctx.stroke();
+    s.ctx.setLineDash([]);
+    drawPoint(s, z, '#2f9bf4', 'M');
+    drawPoint(s, zb, '#16c47f', "M'");
+  }
+  aIn.addEventListener('input', render);
+  bIn.addEventListener('input', render);
+  $('t6pow').addEventListener('click', () => {
+    if(anims.length){ stopAllAnims(); return; }
+    $('t6pow').textContent = '⏸ Stop';
+    aIn.value = 0; bIn.value = 2; render();
+    let step = 0;
+    const seq = [[2,0],[0,2],[-2,0],[0,-2]]; // 1, i, -1, -i
+    const anim = setInterval(() => {
+      step = (step + 1) % 4;
+      aIn.value = seq[step][0]; bIn.value = seq[step][1];
+      render();
+    }, 900);
+    anims.push(anim);
+  });
+  render();
+})();
+
+// gestion des animations
+const anims = [];
+function stopAllAnims(){
+  anims.forEach(clearInterval);
+  anims.length = 0;
+  const b5 = $('t5anim'), b6 = $('t6pow');
+  if(b5) b5.textContent = '▶ Rotation animée';
+  if(b6) b6.textContent = '▶ Puissances de i';
+}
+</script>
+<div class="footer">Créé par le Prof au Carré avec l'aide de Mistral AI 🤖</div>
+</body>
+</html>
