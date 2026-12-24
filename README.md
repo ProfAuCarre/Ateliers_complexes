@@ -29,9 +29,9 @@ Chaque nombre complexe z = a + b·i est représenté comme un **point du plan** 
 
 Le site est accessible en ligne à l'adresse suivante :
 
-👉 
+👉 [https://profaucarre.github.io/Ateliers_complexes/](https://profaucarre.github.io/Ateliers_complexes/)
 
-Il est hébergé sur la **FGitHHub**
+Il est hébergé sur la **GitHub**
 
 ## 🛠️ Technologies
 
